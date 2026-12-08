@@ -1,71 +1,168 @@
-// Memuat partials header, sidebar, dan footer secara terpisah serta mengikat event logout & navigasi
+/**
+ * Loader dinamis untuk partials/sidebar.html, partials/header.html, dan partials/footer.html
+ * Menandai menu aktif otomatis dan menghindari duplikasi event listener dengan admin-common.js.
+ */
 (function () {
-    const PARTIAL_PATHS = {
-        sidebar: "partials/sidebar.html",
-        header: "partials/header.html",
-        footer: "partials/footer.html"
-    };
+    const FALLBACK_SIDEBAR = `<!-- Sidebar Admin -->
+<aside class="admin-sidebar">
+    <a href="admin-siswa.html" class="sidebar-brand">
+        CBT<span>Panel</span>
+    </a>
 
-    async function fetchPartial(url) {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) {
-            throw new Error(`Gagal memuat ${url} (HTTP ${res.status})`);
-        }
-        return await res.text();
-    }
+    <div class="sidebar-user">
+        <div id="sidebarAvatar" class="sidebar-avatar">AD</div>
+        <div>
+            <div id="sidebarUserName" class="sidebar-user-name">Admin</div>
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                <span>Online</span>
+            </div>
+        </div>
+    </div>
 
-    async function performAdminLogout(e) {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
+    <div class="sidebar-search">
+        <div class="input-group input-group-sm">
+            <input type="text" id="sidebarMenuSearch" class="form-control" placeholder="Search...">
+            <button class="btn" type="button" tabindex="-1"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+    </div>
 
+    <div class="sidebar-section-title">MASTER</div>
+    <ul id="sidebarMenu" class="sidebar-menu">
+        <li><a href="admin-siswa.html" data-nav="admin-siswa.html"><i class="fa-solid fa-key"></i><span>Akun Login</span></a></li>
+        <li><a href="admin-tambahdatasiswa.html" data-nav="admin-tambahdatasiswa.html"><i class="fa-solid fa-users"></i><span>Data Siswa</span></a></li>
+    </ul>
+
+    <div class="sidebar-section-title mt-2">MATERI &amp; UJIAN</div>
+    <ul class="sidebar-menu">
+        <li><a href="admin-materi.html" data-nav="admin-materi.html"><i class="fa-solid fa-book-open"></i><span>Mapel &amp; Materi</span></a></li>
+        <li><a href="admin-soal.html" data-nav="admin-soal.html"><i class="fa-solid fa-file-circle-question"></i><span>Bank Soal</span></a></li>
+    </ul>
+
+    <div class="sidebar-section-title mt-2">HASIL &amp; LAPORAN</div>
+    <ul class="sidebar-menu">
+        <li><a href="admin-nilai.html" data-nav="admin-nilai.html"><i class="fa-solid fa-chart-column"></i><span>Skor &amp; Status Siswa</span></a></li>
+    </ul>
+
+    <div class="sidebar-section-title mt-2">AKUN</div>
+    <ul class="sidebar-menu">
+        <li>
+            <a href="#" id="btnLogoutAdmin" role="button">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </li>
+    </ul>
+</aside>
+`;
+    const FALLBACK_HEADER = `<!-- Header Admin -->
+<header class="admin-header">
+    <button type="button" id="btnSidebarToggle" class="btn-sidebar-toggle" aria-label="Toggle Sidebar">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="header-right">
+        <div class="dropdown header-user-dropdown">
+            <button type="button"
+                    class="header-user-pill dropdown-toggle"
+                    id="headerUserDropdown"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
+                <span id="headerAvatar" class="header-avatar-sm">AD</span>
+                <span id="headerUserName">admin</span>
+                <i class="fa-solid fa-chevron-down ms-2 small"></i>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow"
+                aria-labelledby="headerUserDropdown">
+                <li class="dropdown-header">
+                    <div class="fw-semibold text-dark" id="dropdownUserName">
+                        Administrator
+                    </div>
+                    <small class="text-muted">Administrator CBT Panel</small>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a href="#" class="dropdown-item text-danger" id="btnLogoutHeader" role="button">
+                        <i class="fa-solid fa-right-from-bracket me-2"></i>
+                        Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+`;
+    const FALLBACK_FOOTER = `<!-- Footer Admin -->
+<footer class="admin-footer text-muted small py-3 px-4 border-top bg-white mt-auto">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>&copy; <span id="footerYear">2026</span> CBT Panel Admin. Seluruh hak cipta dilindungi.</div>
+        <div>Manajemen Ujian Berbasis Komputer</div>
+    </div>
+</footer>
+`;
+
+    async function fetchPartial(path, fallbackHtml) {
         try {
-            if (typeof logoutUser === "function") {
-                await logoutUser();
-                return;
-            }
+            const res = await fetch(path, { cache: "no-cache" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return await res.text();
         } catch (err) {
-            console.warn("[LOGOUT FN WARN]", err);
+            console.warn("[LAYOUT LOADER] Menggunakan fallback untuk " + path + ":", err.message);
+            return fallbackHtml;
         }
+    }
 
+    function setActiveNavItem() {
+        const rawFile = decodeURIComponent((window.location.pathname.split("/").pop() || "").toLowerCase());
+        let activeKey = rawFile || "admin-siswa.html";
+        if (activeKey.startsWith("admin-nilai")) activeKey = "admin-nilai.html";
+        if (activeKey.startsWith("admin-tambah")) activeKey = "admin-tambahdatasiswa.html";
+
+        document.querySelectorAll(".admin-sidebar .sidebar-menu a").forEach((link) => {
+            link.classList.remove("active");
+            const navTarget = (link.getAttribute("data-nav") || link.getAttribute("href") || "").toLowerCase();
+            if (navTarget && navTarget === activeKey) {
+                link.classList.add("active");
+            }
+        });
+    }
+
+    function syncUserBadges() {
         try {
-            sessionStorage.removeItem("ujian_login_session");
-            sessionStorage.removeItem("ujian_paket_aktif");
-            sessionStorage.removeItem("ujian_kode_aktif");
+            const raw = sessionStorage.getItem("ujian_login_session");
+            if (!raw) return;
+            const user = JSON.parse(raw);
+            const displayName = user.nama_lengkap || user.username || "Admin";
+            const initials = displayName
+                .split(" ")
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((s) => s[0].toUpperCase())
+                .join("") || "AD";
+
+            const setTxt = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setTxt("sidebarAvatar", initials);
+            setTxt("headerAvatar", initials);
+            setTxt("sidebarUserName", displayName);
+            setTxt("headerUserName", user.username || displayName);
+            setTxt("dropdownUserName", displayName);
         } catch (_) {}
-
-        window.location.replace("index.html");
     }
 
-    function bindLogoutButtons() {
-        const logoutSelectors = ["#btnLogoutAdmin", "#btnLogoutHeader", "[data-action='logout']"];
-        logoutSelectors.forEach((selector) => {
-            document.querySelectorAll(selector).forEach((el) => {
-                if (el.dataset.logoutBound === "1") return;
-                el.dataset.logoutBound = "1";
-                el.addEventListener("click", performAdminLogout);
-            });
-        });
-    }
-
-    function setActiveSidebarMenu() {
-        const currentPage = (window.location.pathname.split("/").pop() || "admin-tambahsiswa.html").toLowerCase();
-        document.querySelectorAll(".admin-sidebar a[data-nav]").forEach((link) => {
-            const target = String(link.getAttribute("data-nav") || "").toLowerCase();
-            link.classList.toggle("active", target === currentPage);
-        });
-    }
-
-    function initSidebarToggleAndSearch() {
+    function bindPartialEvents() {
         const wrapper = document.getElementById("adminWrapper");
-        const toggleBtn = document.getElementById("btnSidebarToggle");
         const backdrop = document.getElementById("sidebarBackdrop");
+        const toggleBtn = document.getElementById("btnSidebarToggle");
 
-        if (toggleBtn && wrapper && toggleBtn.dataset.toggleBound !== "1") {
-            toggleBtn.dataset.toggleBound = "1";
+        if (toggleBtn && !toggleBtn.dataset.layoutBound) {
+            toggleBtn.dataset.layoutBound = "1";
             toggleBtn.addEventListener("click", function () {
-                if (window.innerWidth < 992) {
+                if (!wrapper) return;
+                if (window.innerWidth <= 991.98) {
                     wrapper.classList.toggle("sidebar-open");
                 } else {
                     wrapper.classList.toggle("sidebar-collapsed");
@@ -73,108 +170,73 @@
             });
         }
 
-        if (backdrop && wrapper && backdrop.dataset.backdropBound !== "1") {
-            backdrop.dataset.backdropBound = "1";
+        if (backdrop && !backdrop.dataset.layoutBound) {
+            backdrop.dataset.layoutBound = "1";
             backdrop.addEventListener("click", function () {
-                wrapper.classList.remove("sidebar-open");
+                wrapper?.classList.remove("sidebar-open");
             });
         }
 
         const searchInput = document.getElementById("sidebarMenuSearch");
-        if (searchInput && searchInput.dataset.searchBound !== "1") {
-            searchInput.dataset.searchBound = "1";
+        if (searchInput && !searchInput.dataset.layoutBound) {
+            searchInput.dataset.layoutBound = "1";
             searchInput.addEventListener("input", function () {
-                const keyword = searchInput.value.trim().toLowerCase();
+                const q = this.value.trim().toLowerCase();
                 document.querySelectorAll(".admin-sidebar .sidebar-menu li").forEach((li) => {
-                    const text = (li.textContent || "").toLowerCase();
-                    li.style.display = !keyword || text.includes(keyword) ? "" : "none";
+                    if (li.querySelector("#btnLogoutAdmin")) return;
+                    const text = li.textContent.trim().toLowerCase();
+                    li.style.display = !q || text.includes(q) ? "" : "none";
                 });
             });
         }
+
+        const handleLogout = async function (e) {
+            e.preventDefault();
+            if (typeof logoutUser === "function") {
+                await logoutUser();
+            } else {
+                sessionStorage.clear();
+                window.location.replace("index.html");
+            }
+        };
+
+        ["btnLogoutAdmin", "btnLogoutHeader"].forEach((id) => {
+            const btn = document.getElementById(id);
+            if (btn && !btn.dataset.layoutBound) {
+                btn.dataset.layoutBound = "1";
+                btn.addEventListener("click", handleLogout);
+            }
+        });
+
+        const yearEl = document.getElementById("footerYear");
+        if (yearEl) {
+            yearEl.textContent = String(new Date().getFullYear());
+        }
     }
 
-    function populateAdminIdentity() {
-        try {
-            const rawSession = sessionStorage.getItem("ujian_login_session");
-            const sess = rawSession ? JSON.parse(rawSession) : null;
-            const displayName = sess?.nama_lengkap || sess?.nama || sess?.username || "Admin";
-            const initials = String(displayName)
-                .trim()
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((part) => part[0] || "")
-                .join("")
-                .toUpperCase() || "AD";
-
-            ["sidebarUserName", "headerUserName"].forEach((id) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = sess?.username || displayName;
-            });
-
-            const ddName = document.getElementById("dropdownUserName");
-            if (ddName) ddName.textContent = displayName;
-
-            ["sidebarAvatar", "headerAvatar"].forEach((id) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = initials;
-            });
-
-            const yearEl = document.getElementById("footerYear");
-            if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-        } catch (_) {}
-    }
-
-    async function loadAdminLayoutPartials() {
+    async function loadAdminPartials() {
         const sidebarSlot = document.getElementById("adminSidebarSlot");
         const headerSlot = document.getElementById("adminHeaderSlot");
         const footerSlot = document.getElementById("adminFooterSlot");
 
-        const tasks = [];
+        const [sbHtml, hdHtml, ftHtml] = await Promise.all([
+            sidebarSlot ? fetchPartial("partials/sidebar.html", FALLBACK_SIDEBAR) : Promise.resolve(""),
+            headerSlot ? fetchPartial("partials/header.html", FALLBACK_HEADER) : Promise.resolve(""),
+            footerSlot ? fetchPartial("partials/footer.html", FALLBACK_FOOTER) : Promise.resolve("")
+        ]);
 
-        if (sidebarSlot) {
-            tasks.push(
-                fetchPartial(PARTIAL_PATHS.sidebar)
-                    .then((html) => { sidebarSlot.innerHTML = html; })
-                    .catch((err) => console.warn("[PARTIAL SIDEBAR]", err))
-            );
-        }
+        if (sidebarSlot) sidebarSlot.innerHTML = sbHtml;
+        if (headerSlot) headerSlot.innerHTML = hdHtml;
+        if (footerSlot) footerSlot.innerHTML = ftHtml;
 
-        if (headerSlot) {
-            tasks.push(
-                fetchPartial(PARTIAL_PATHS.header)
-                    .then((html) => { headerSlot.innerHTML = html; })
-                    .catch((err) => console.warn("[PARTIAL HEADER]", err))
-            );
-        }
-
-        if (footerSlot) {
-            tasks.push(
-                fetchPartial(PARTIAL_PATHS.footer)
-                    .then((html) => { footerSlot.innerHTML = html; })
-                    .catch((err) => console.warn("[PARTIAL FOOTER]", err))
-            );
-        }
-
-        await Promise.all(tasks);
-
-        setActiveSidebarMenu();
-        populateAdminIdentity();
-        initSidebarToggleAndSearch();
-        bindLogoutButtons();
-
-        document.dispatchEvent(new CustomEvent("adminLayoutReady"));
+        setActiveNavItem();
+        syncUserBadges();
+        bindPartialEvents();
     }
 
-    document.addEventListener("click", function (e) {
-        const logoutEl = e.target.closest("#btnLogoutAdmin, #btnLogoutHeader, [data-action='logout']");
-        if (logoutEl) {
-            performAdminLogout(e);
-        }
-    });
-
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", loadAdminLayoutPartials);
+        document.addEventListener("DOMContentLoaded", loadAdminPartials);
     } else {
-        loadAdminLayoutPartials();
+        loadAdminPartials();
     }
 })();

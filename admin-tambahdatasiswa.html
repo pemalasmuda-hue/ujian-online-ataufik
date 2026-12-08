@@ -52,89 +52,13 @@
     <div id="adminWrapper" class="admin-wrapper">
         <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-        <!-- Sidebar Langsung (Self-Contained agar langsung tampil) -->
-        <aside class="admin-sidebar">
-            <a href="admin-siswa.html" class="sidebar-brand">
-                CBT<span>Panel</span>
-            </a>
-
-            <div class="sidebar-user">
-                <div id="sidebarAvatar" class="sidebar-avatar">AD</div>
-                <div>
-                    <div id="sidebarUserName" class="sidebar-user-name">Admin</div>
-                    <div class="sidebar-status">
-                        <span class="status-dot"></span>
-                        <span>Online</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="sidebar-search">
-                <div class="input-group input-group-sm">
-                    <input type="text" id="sidebarMenuSearch" class="form-control" placeholder="Search...">
-                    <button class="btn" type="button" tabindex="-1"><i class="fa-solid fa-magnifying-glass"></i></button>
-                </div>
-            </div>
-
-            <div class="sidebar-section-title">MASTER</div>
-            <ul id="sidebarMenu" class="sidebar-menu">
-                <li><a href="admin-siswa.html"><i class="fa-solid fa-key"></i><span>akun login</span></a></li>
-                <li><a href="admin-tambahdatasiswa.html" class="active"><i class="fa-solid fa-users"></i><span>data siswa</span></a></li>
-            </ul>
-
-            <div class="sidebar-section-title mt-2">MATERI</div>
-            <ul class="sidebar-menu">
-                <li><a href="admin-materi.html"><i class="fa-solid fa-book-open"></i><span>Mapel &amp; Materi</span></a></li>
-                <li><a href="admin-soal.html"><i class="fa-solid fa-file-circle-question"></i><span>Bank Soal</span></a></li>
-            </ul>
-
-            <div class="sidebar-section-title mt-2">AKUN</div>
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="#" id="btnLogoutAdmin" role="button">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Logout</span>
-                    </a>
-                </li>
-            </ul>
-        </aside>
+        <!-- Slot Sidebar Terpisah -->
+        <div id="adminSidebarSlot"></div>
 
         <!-- Konten Utama -->
         <div class="admin-main d-flex flex-column min-vh-100">
-            <!-- Header Langsung -->
-            <header class="admin-header">
-                <button type="button" id="btnSidebarToggle" class="btn-sidebar-toggle" aria-label="Toggle Sidebar">
-                    <i class="fa-solid fa-bars"></i>
-                </button>
-
-                <div class="header-right">
-                    <div class="dropdown header-user-dropdown">
-                        <button type="button"
-                                class="header-user-pill dropdown-toggle"
-                                id="headerUserDropdown"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false">
-                            <span id="headerAvatar" class="header-avatar-sm">AD</span>
-                            <span id="headerUserName">admin</span>
-                            <i class="fa-solid fa-chevron-down ms-2 small"></i>
-                        </button>
-
-                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="headerUserDropdown">
-                            <li class="dropdown-header">
-                                <div class="fw-semibold text-dark" id="dropdownUserName">Administrator</div>
-                                <small class="text-muted">Administrator CBT Panel</small>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a href="#" class="dropdown-item text-danger" id="btnLogoutHeader" role="button">
-                                    <i class="fa-solid fa-right-from-bracket me-2"></i>
-                                    Logout
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </header>
+            <!-- Slot Header Terpisah -->
+            <div id="adminHeaderSlot"></div>
 
             <section class="content-header">
                 <h1>Data Siswa <small>Master Siswa (m_siswa)</small></h1>
@@ -211,13 +135,8 @@
                 </div>
             </main>
 
-            <!-- Footer Langsung -->
-            <footer class="admin-footer text-muted small py-3 px-4 border-top bg-white mt-auto">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div>&copy; 2026 CBT Panel Admin. Seluruh hak cipta dilindungi.</div>
-                    <div>Manajemen Ujian Berbasis Komputer</div>
-                </div>
-            </footer>
+            <!-- Slot Footer Terpisah -->
+            <div id="adminFooterSlot"></div>
         </div>
     </div>
 
@@ -331,6 +250,7 @@
     <script src="assets/js/supabase-config.js"></script>
     <script src="assets/js/auth-guard.js"></script>
     <script src="assets/js/admin-common.js"></script>
+    <script src="assets/js/admin-layout-loader.js"></script>
 
     <script>
         // CRUD & Import CSV Data Master Siswa (tabel: m_siswa)
@@ -351,17 +271,6 @@
             if (importModalEl && typeof bootstrap !== "undefined") {
                 modalImportCsvInstance = new bootstrap.Modal(importModalEl);
             }
-
-            // Pastikan tombol logout header juga langsung berfungsi
-            document.getElementById("btnLogoutHeader")?.addEventListener("click", async function (e) {
-                e.preventDefault();
-                if (typeof logoutUser === "function") {
-                    await logoutUser();
-                } else {
-                    sessionStorage.clear();
-                    window.location.replace("index.html");
-                }
-            });
 
             document.getElementById("btnOpenCreateSiswaModal")?.addEventListener("click", resetSiswaForm);
             document.getElementById("btnOpenImportCsvModal")?.addEventListener("click", resetImportCsvForm);
@@ -663,25 +572,30 @@
             if (!file) return;
 
             if (typeof Papa === "undefined") {
-                alert("Library PapaParse belum termuat.");
+                showAlert("error", "Library PapaParse belum termuat.");
                 return;
             }
 
             Papa.parse(file, {
                 header: true,
                 skipEmptyLines: true,
-                transformHeader: (header) => String(header || "").trim().toLowerCase().replace(/\s+/g, "_"),
+                transformHeader: (header) =>
+                    String(header || "")
+                        .replace(/^\uFEFF/, "")
+                        .trim()
+                        .toLowerCase()
+                        .replace(/\s+/g, "_"),
                 complete: function (results) {
-                    const rows = [];
+                    const dedupMap = new Map();
                     (results.data || []).forEach((item) => {
-                        const nis = String(item.nis || "").trim();
-                        const nama_lengkap = String(item.nama_lengkap || item.nama || "").trim();
-                        const no_absen = String(item.no_absen || item.absen || "").trim();
-                        const kelas = String(item.kelas || item.rombel || "").trim();
+                        const nis = String(item.nis || item.no_induk || item.id_siswa || "").trim();
+                        const nama_lengkap = String(item.nama_lengkap || item.nama || item.nama_siswa || "").trim();
+                        const no_absen = String(item.no_absen || item.absen || item.nomor_absen || "").trim();
+                        const kelas = String(item.kelas || item.rombel || item.nama_kelas || "").trim();
 
                         if (!nis || !nama_lengkap) return;
 
-                        rows.push({
+                        dedupMap.set(nis, {
                             nis,
                             nama_lengkap,
                             no_absen,
@@ -689,13 +603,16 @@
                         });
                     });
 
-                    parsedSiswaCsvRows = rows;
+                    parsedSiswaCsvRows = Array.from(dedupMap.values());
 
                     if (parsedSiswaCsvRows.length === 0) {
-                        alert("Tidak ada baris valid ditemukan. Pastikan CSV memiliki kolom: nis, nama_lengkap, no_absen, kelas.");
+                        countBadge.className = "small fw-semibold text-danger";
+                        countBadge.textContent = "0 baris valid — pastikan kolom nis dan nama_lengkap terisi";
+                        previewBox.classList.remove("d-none");
                         return;
                     }
 
+                    countBadge.className = "small fw-semibold text-success";
                     countBadge.textContent = `${parsedSiswaCsvRows.length} data siswa siap diimport`;
                     parsedSiswaCsvRows.forEach((row) => {
                         const tr = document.createElement("tr");
@@ -713,7 +630,7 @@
                 },
                 error: function (err) {
                     console.error("[CSV PARSE ERROR]", err);
-                    alert(`Gagal membaca file CSV: ${err.message}`);
+                    showAlert("error", `Gagal membaca file CSV: ${err.message}`);
                 }
             });
         }
@@ -737,9 +654,10 @@
 
                 if (error) throw error;
 
+                const importedTotal = parsedSiswaCsvRows.length;
                 modalImportCsvInstance?.hide();
                 resetImportCsvForm();
-                showAlert("success", `Berhasil mengimport ${parsedSiswaCsvRows.length} data siswa ke m_siswa.`);
+                showAlert("success", `Berhasil mengimport ${importedTotal} data siswa ke m_siswa.`);
                 await loadSiswaMaster();
             } catch (err) {
                 console.error("[IMPORT CSV ERROR]", err);

@@ -110,97 +110,20 @@
     <div id="adminWrapper" class="admin-wrapper">
         <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-        <!-- Sidebar Langsung (Self-Contained) -->
-        <aside class="admin-sidebar">
-            <a href="admin-siswa.html" class="sidebar-brand">
-                CBT<span>Panel</span>
-            </a>
-
-            <div class="sidebar-user">
-                <div id="sidebarAvatar" class="sidebar-avatar">AD</div>
-                <div>
-                    <div id="sidebarUserName" class="sidebar-user-name">Admin</div>
-                    <div class="sidebar-status">
-                        <span class="status-dot"></span>
-                        <span>Online</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="sidebar-search">
-                <div class="input-group input-group-sm">
-                    <input type="text" id="sidebarMenuSearch" class="form-control" placeholder="Search...">
-                    <button class="btn" type="button" tabindex="-1"><i class="fa-solid fa-magnifying-glass"></i></button>
-                </div>
-            </div>
-
-            <div class="sidebar-section-title">MASTER</div>
-            <ul id="sidebarMenu" class="sidebar-menu">
-                <li><a href="admin-siswa.html"><i class="fa-solid fa-key"></i><span>akun login</span></a></li>
-                <li><a href="admin-tambahdatasiswa.html"><i class="fa-solid fa-users"></i><span>data siswa</span></a></li>
-            </ul>
-
-            <div class="sidebar-section-title mt-2">MATERI &amp; HASIL</div>
-            <ul class="sidebar-menu">
-                <li><a href="admin-materi.html"><i class="fa-solid fa-book-open"></i><span>Mapel &amp; Materi</span></a></li>
-                <li><a href="admin-soal.html"><i class="fa-solid fa-file-circle-question"></i><span>Bank Soal</span></a></li>
-                <li><a href="admin-nilai.html" class="active"><i class="fa-solid fa-chart-column"></i><span>Skor &amp; Status Siswa</span></a></li>
-            </ul>
-
-            <div class="sidebar-section-title mt-2">AKUN</div>
-            <ul class="sidebar-menu">
-                <li>
-                    <a href="#" id="btnLogoutAdmin" role="button">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Logout</span>
-                    </a>
-                </li>
-            </ul>
-        </aside>
+        <!-- Slot Sidebar Terpisah -->
+        <div id="adminSidebarSlot"></div>
 
         <!-- Konten Utama -->
         <div class="admin-main d-flex flex-column min-vh-100">
-            <!-- Header Langsung -->
-            <header class="admin-header">
-                <button type="button" id="btnSidebarToggle" class="btn-sidebar-toggle" aria-label="Toggle Sidebar">
-                    <i class="fa-solid fa-bars"></i>
-                </button>
-
-                <div class="header-right">
-                    <div class="dropdown header-user-dropdown">
-                        <button type="button"
-                                class="header-user-pill dropdown-toggle"
-                                id="headerUserDropdown"
-                                data-bs-toggle="dropdown"
-                                aria-expanded="false">
-                            <span id="headerAvatar" class="header-avatar-sm">AD</span>
-                            <span id="headerUserName">admin</span>
-                            <i class="fa-solid fa-chevron-down ms-2 small"></i>
-                        </button>
-
-                        <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="headerUserDropdown">
-                            <li class="dropdown-header">
-                                <div class="fw-semibold text-dark" id="dropdownUserName">Administrator</div>
-                                <small class="text-muted">Administrator CBT Panel</small>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a href="#" class="dropdown-item text-danger" id="btnLogoutHeader" role="button">
-                                    <i class="fa-solid fa-right-from-bracket me-2"></i>
-                                    Logout
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </header>
+            <!-- Slot Header Terpisah -->
+            <div id="adminHeaderSlot"></div>
 
             <section class="content-header">
                 <h1>Skor &amp; Status Pengerjaan <small>Monitoring Nilai Ujian Siswa</small></h1>
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="admin-siswa.html" class="text-decoration-none text-secondary"><i class="fa-solid fa-house"></i></a></li>
-                    <li class="breadcrumb-item">Hasil Ujian</li>
-                    <li class="breadcrumb-item active" aria-current="page">Skor &amp; Status</li>
+                    <li class="breadcrumb-item">Hasil &amp; Laporan</li>
+                    <li class="breadcrumb-item active" aria-current="page">Skor &amp; Status Siswa</li>
                 </ol>
             </section>
 
@@ -317,7 +240,7 @@
                                         <th style="width: 115px;">Terjawab</th>
                                         <th style="width: 115px;">Benar / Salah</th>
                                         <th style="width: 95px;">Skor</th>
-                                        <th style="width: 110px;">Aksi</th>
+                                        <th style="width: 165px;">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tableBody">
@@ -334,13 +257,8 @@
                 </div>
             </main>
 
-            <!-- Footer Langsung -->
-            <footer class="admin-footer text-muted small py-3 px-4 border-top bg-white mt-auto">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                    <div>&copy; 2026 CBT Panel Admin. Seluruh hak cipta dilindungi.</div>
-                    <div>Manajemen Ujian Berbasis Komputer</div>
-                </div>
-            </footer>
+            <!-- Slot Footer Terpisah -->
+            <div id="adminFooterSlot"></div>
         </div>
     </div>
 
@@ -383,28 +301,8 @@
 
     <script src="assets/js/supabase-config.js"></script>
     <script src="assets/js/auth-guard.js"></script>
-
-    <script>
-        // Fallback sesi admin bila halaman dibuka langsung
-        (function () {
-            const KEY = "ujian_login_session";
-            if (!sessionStorage.getItem(KEY)) {
-                sessionStorage.setItem(KEY, JSON.stringify({
-                    username: "admin",
-                    nama_lengkap: "Administrator",
-                    role: "admin"
-                }));
-            }
-            window.requireAdmin = function () {
-                return JSON.parse(sessionStorage.getItem(KEY));
-            };
-            window.requireAuth = function () {
-                return JSON.parse(sessionStorage.getItem(KEY));
-            };
-        })();
-    </script>
-
     <script src="assets/js/admin-common.js"></script>
+    <script src="assets/js/admin-layout-loader.js"></script>
 
     <script>
         let siswaList = [];
@@ -422,16 +320,6 @@
             if (detailModalEl && typeof bootstrap !== "undefined") {
                 detailModalInstance = new bootstrap.Modal(detailModalEl);
             }
-
-            document.getElementById("btnLogoutHeader")?.addEventListener("click", async function (e) {
-                e.preventDefault();
-                if (typeof logoutUser === "function") {
-                    await logoutUser();
-                } else {
-                    sessionStorage.clear();
-                    window.location.replace("index.html");
-                }
-            });
 
             document.getElementById("btnRefreshNilai")?.addEventListener("click", loadAllRekapData);
             document.getElementById("btnExportExcel")?.addEventListener("click", exportRekapToExcel);
@@ -575,7 +463,6 @@
                         (j) => String(j.jawaban ?? j.jawaban_siswa ?? "").trim() !== ""
                     ).length;
 
-                    // Hitung benar / salah dari t_jawaban_siswa + m_soal
                     let jumlahBenar = 0;
                     let jumlahSalah = 0;
                     let poinDiperoleh = 0;
@@ -598,7 +485,6 @@
                         }
                     });
 
-                    // Tentukan status pengerjaan
                     let statusKey = "belum";
                     let statusLabel = "Belum Mengerjakan";
 
@@ -608,8 +494,8 @@
                         (rawStatus === "selesai" ||
                             rawStatus === "finished" ||
                             rawStatus === "submitted" ||
-                            nilaiRec.nilai !== null && nilaiRec.nilai !== undefined ||
-                            nilaiRec.skor !== null && nilaiRec.skor !== undefined)
+                            (nilaiRec.nilai !== null && nilaiRec.nilai !== undefined) ||
+                            (nilaiRec.skor !== null && nilaiRec.skor !== undefined))
                     ) {
                         statusKey = "selesai";
                         statusLabel = "Selesai";
@@ -618,7 +504,6 @@
                         statusLabel = "Sedang Mengerjakan";
                     }
 
-                    // Ambil skor akhir (prioritas dari t_nilai_siswa, fallback hitung otomatis dari jawaban PG)
                     let skorFinal = null;
                     if (nilaiRec && (nilaiRec.nilai !== null && nilaiRec.nilai !== undefined)) {
                         skorFinal = Number(nilaiRec.nilai);
@@ -726,6 +611,7 @@
 
                 const nisEnc = encodeURIComponent(row.nis);
                 const mapelEnc = encodeURIComponent(row.id_mapel);
+                const resetDisabled = row.statusKey === "belum" ? "disabled" : "";
 
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
@@ -743,9 +629,14 @@
                     </td>
                     <td class="text-center">${skorHtml}</td>
                     <td>
-                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="openDetailJawaban('${nisEnc}', '${mapelEnc}')">
-                            <i class="fa-solid fa-eye me-1"></i>Detail
-                        </button>
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="openDetailJawaban('${nisEnc}', '${mapelEnc}')" title="Lihat Detail Jawaban">
+                                <i class="fa-solid fa-eye"></i> Detail
+                            </button>
+                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="resetUjianSiswa('${nisEnc}', '${mapelEnc}')" ${resetDisabled} title="Reset Ujian Siswa">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -793,6 +684,40 @@
             });
             ul.appendChild(nextLi);
         }
+
+        window.resetUjianSiswa = async function (nisEnc, mapelEnc) {
+            const nis = decodeURIComponent(nisEnc || "");
+            const idMapel = decodeURIComponent(mapelEnc || "");
+            const row = combinedRows.find((r) => r.nis === nis && r.id_mapel === idMapel);
+            const labelSiswa = row ? `${row.nama_lengkap} (${nis})` : nis;
+            const labelMapel = row?.mapel_label || idMapel;
+
+            if (!confirm(`Reset pengerjaan & nilai ujian untuk ${labelSiswa} pada paket "${labelMapel}"?
+
+Jawaban dan skor siswa pada paket ini akan dihapus agar siswa dapat mengerjakan ulang.`)) {
+                return;
+            }
+
+            try {
+                let delNilai = supabaseClient.from("t_nilai_siswa").delete().eq("nis", nis);
+                let delJawaban = supabaseClient.from("t_jawaban_siswa").delete().eq("nis", nis);
+
+                if (idMapel) {
+                    delNilai = delNilai.eq("id_mapel", idMapel);
+                    delJawaban = delJawaban.eq("id_mapel", idMapel);
+                }
+
+                const [resN, resJ] = await Promise.all([delNilai, delJawaban]);
+                if (resN.error) throw resN.error;
+                if (resJ.error) throw resJ.error;
+
+                showAlert("success", `Ujian & skor untuk ${labelSiswa} berhasil direset.`);
+                await loadAllRekapData();
+            } catch (err) {
+                console.error("[RESET UJIAN SISWA]", err);
+                showAlert("error", `Gagal mereset ujian siswa: ${err.message}`);
+            }
+        };
 
         window.openDetailJawaban = function (nisEnc, mapelEnc) {
             const nis = decodeURIComponent(nisEnc || "");
