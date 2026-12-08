@@ -1,0 +1,396 @@
+* {
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+body {
+    margin: 0;
+    background-color: #ecf0f5;
+    color: #333;
+    overflow-x: hidden;
+}
+
+
+/* Header User Dropdown */
+.header-user-dropdown {
+    position: relative;
+}
+
+.header-user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+
+.header-user-pill:hover {
+    background: #f1f5f9;
+}
+
+.header-user-pill::after {
+    display: none;
+}
+
+.header-user-dropdown .dropdown-menu {
+    min-width: 220px;
+    padding: 8px 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.header-user-dropdown .dropdown-item {
+    padding: 10px 15px;
+    font-size: 13px;
+}
+
+.header-user-dropdown .dropdown-item:hover {
+    background: #f8fafc;
+}
+
+.header-user-dropdown .dropdown-header {
+    padding: 10px 15px;
+}
+
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* Sidebar gaya AdminLTE / referensi */
+.admin-sidebar {
+    width: 240px;
+    min-width: 240px;
+    background-color: #222d32;
+    color: #b8c7ce;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.25s ease, width 0.25s ease;
+    z-index: 1030;
+}
+
+.sidebar-brand {
+    height: 52px;
+    background-color: #159a47;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.3px;
+    text-decoration: none;
+}
+
+.sidebar-brand span {
+    font-weight: 400;
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #3c8dbc;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.sidebar-user-name {
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.sidebar-status {
+    font-size: 0.74rem;
+    color: #a3b5be;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #00a65a;
+    display: inline-block;
+}
+
+.sidebar-search {
+    padding: 10px 14px;
+}
+
+.sidebar-search .form-control {
+    background-color: #374850;
+    border: none;
+    color: #ffffff;
+    font-size: 0.82rem;
+    border-radius: 3px 0 0 3px;
+}
+
+.sidebar-search .form-control::placeholder {
+    color: #8aa4af;
+}
+
+.sidebar-search .btn {
+    background-color: #374850;
+    border: none;
+    color: #8aa4af;
+    border-radius: 0 3px 3px 0;
+    font-size: 0.82rem;
+}
+
+.sidebar-section-title {
+    padding: 10px 16px 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #4b646f;
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-menu li a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    color: #b8c7ce;
+    text-decoration: none;
+    font-size: 0.85rem;
+    border-left: 3px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.sidebar-menu li a:hover {
+    background-color: #1e282c;
+    color: #ffffff;
+}
+
+.sidebar-menu li a.active {
+    background-color: #1e282c;
+    color: #ffffff;
+    border-left-color: #159a47;
+    font-weight: 600;
+}
+
+.sidebar-menu li a i {
+    width: 18px;
+    text-align: center;
+    font-size: 0.88rem;
+}
+
+/* Main area */
+.admin-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-header {
+    height: 52px;
+    background-color: #159a47;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.btn-sidebar-toggle {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 1.05rem;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-sidebar-toggle:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.84rem;
+}
+
+.header-user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.header-avatar-sm {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background-color: #222d32;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Content Header & Breadcrumb */
+.content-header {
+    padding: 16px 20px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.content-header h1 {
+    font-size: 1.35rem;
+    font-weight: 500;
+    margin: 0;
+    color: #222d32;
+}
+
+.content-header h1 small {
+    font-size: 0.85rem;
+    color: #777;
+    font-weight: 400;
+    margin-left: 6px;
+}
+
+.breadcrumb {
+    margin: 0;
+    font-size: 0.78rem;
+    background: transparent;
+    padding: 0;
+}
+
+.content-body {
+    padding: 8px 20px 28px;
+}
+
+/* Box Card gaya referensi */
+.box-card {
+    background-color: #ffffff;
+    border-top: 3px solid #3c8dbc;
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.box-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.box-header h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+    color: #333;
+}
+
+.box-body {
+    padding: 16px 18px;
+}
+
+.table-controls-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+}
+
+.table-controls-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 0.82rem;
+}
+
+.table > :not(caption) > * > * {
+    padding: 8px 10px;
+    font-size: 0.83rem;
+    vertical-align: middle;
+}
+
+.question-preview-col {
+    max-width: 340px;
+}
+
+/* Responsive Sidebar */
+@media (max-width: 991.98px) {
+    .admin-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        margin-left: -240px;
+    }
+    .admin-wrapper.sidebar-open .admin-sidebar {
+        margin-left: 0;
+    }
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        z-index: 1025;
+    }
+    .admin-wrapper.sidebar-open .sidebar-backdrop {
+        display: block;
+    }
+}
+
+@media (min-width: 992px) {
+    .admin-wrapper.sidebar-collapsed .admin-sidebar {
+        margin-left: -240px;
+    }
+    .sidebar-backdrop {
+        display: none !important;
+    }
+}

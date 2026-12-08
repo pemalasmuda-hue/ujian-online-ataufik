@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konfirmasi Data Siswa - Sistem Ujian Online</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/siswa.css">
+    <script src="assets/js/auth-guard.js"></script>
+    <script>
+        //requireAuth();
+		requireStudent();
+    </script>
+</head>
+<body>
+    <div class="siswa-wrapper">
+        <div class="siswa-card">
+            <div class="siswa-topbar">
+                <span class="badge-verified">
+                    <span class="dot"></span> Terverifikasi
+                </span>
+                <span id="txtLoginDate" class="login-time"></span>
+            </div>
+
+            <div class="siswa-profile-header">
+                <div class="siswa-avatar" id="avatarInitials">--</div>
+                <h1>Konfirmasi Identitas Siswa</h1>
+                <p>Pastikan biodata dan paket soal sudah sesuai sebelum memulai ujian.</p>
+            </div>
+
+            <div class="biodata-box">
+                <div class="biodata-row">
+                    <span class="biodata-label">Nomor Induk Siswa (NIS)</span>
+                    <span id="resNis" class="biodata-value">-</span>
+                </div>
+                <div class="biodata-row">
+                    <span class="biodata-label">Nama Lengkap</span>
+                    <span id="resNama" class="biodata-value">-</span>
+                </div>
+                <div class="biodata-row">
+                    <span class="biodata-label">Nomor Absen</span>
+                    <span id="resAbsen" class="biodata-value highlight">-</span>
+                </div>
+                <div class="biodata-row">
+                    <span class="biodata-label">Kelas</span>
+                    <span id="resKelas" class="biodata-value">-</span>
+                </div>
+            </div>
+
+            <div class="exam-select-group">
+                <label for="pilihKodeUjian">Pilih Mata Pelajaran / Paket Ujian</label>
+                <select id="pilihKodeUjian">
+                    <option value="">Memuat daftar ujian...</option>
+                </select>
+            </div>
+
+            <button type="button" id="btnMulaiUjian" class="btn-start-exam">
+                <span>Mulai Mengerjakan Ujian</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <button type="button" class="btn-logout-siswa" onclick="logoutUser()">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar / Ganti Akun
+            </button>
+
+            <div id="siswaStatusBox" class="status-box"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-config.js"></script>
+    <script src="assets/js/siswa.js"></script>
+</body>
+</html>

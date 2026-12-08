@@ -1,0 +1,37 @@
+<!-- Header Admin -->
+<header class="admin-header">
+    <button type="button" id="btnSidebarToggle" class="btn-sidebar-toggle" aria-label="Toggle Sidebar">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="header-right">
+        <div class="dropdown header-user-dropdown">
+            <button type="button"
+                    class="header-user-pill dropdown-toggle"
+                    id="headerUserDropdown"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
+                <span id="headerAvatar" class="header-avatar-sm">AD</span>
+                <span id="headerUserName">admin</span>
+                <i class="fa-solid fa-chevron-down ms-2 small"></i>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow"
+                aria-labelledby="headerUserDropdown">
+                <li class="dropdown-header">
+                    <div class="fw-semibold text-dark" id="dropdownUserName">
+                        Administrator
+                    </div>
+                    <small class="text-muted">Administrator CBT Panel</small>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a href="#" class="dropdown-item text-danger" id="btnLogoutHeader" role="button">
+                        <i class="fa-solid fa-right-from-bracket me-2"></i>
+                        Logout
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

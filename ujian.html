@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lembar Ujian - Quizroom CBT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/ujian.css">
+    <script src="assets/js/auth-guard.js"></script>
+    <script>
+        requireAuth();
+    </script>
+    <style>
+        /* Anti-seleksi teks & anti-copy pada lembar ujian */
+        body.cbt-bg {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        /* Izinkan mengetik hanya di kotak jawaban uraian */
+        textarea.cbt-uraian-input {
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            user-select: text;
+        }
+        /* Overlay peringatan fullscreen & anti-kecurangan */
+        .cbt-security-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.96);
+            color: #f8fafc;
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+        }
+        .cbt-security-overlay.hidden {
+            display: none !important;
+        }
+        .cbt-security-card {
+            max-width: 500px;
+            width: 100%;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        }
+        .cbt-security-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 14px;
+        }
+        .cbt-security-card h2 {
+            margin: 0 0 10px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        .cbt-security-card p {
+            margin: 0 0 18px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }
+        .cbt-security-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 22px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .cbt-security-btn:hover {
+            background: #1d4ed8;
+        }
+        .cbt-security-badge {
+            display: inline-block;
+            margin-top: 12px;
+            font-size: 12px;
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body class="cbt-bg">
+    <!-- Overlay Pengawasan Ujian (Layar Penuh & Peringatan Pelanggaran) -->
+    <div id="cbtSecurityOverlay" class="cbt-security-overlay">
+        <div class="cbt-security-card">
+            <div class="cbt-security-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h2 id="cbtSecurityTitle">Mode Ujian Terkunci</h2>
+            <p id="cbtSecurityMessage">
+                Ujian wajib dijalankan dalam mode <strong>Layar Penuh (Fullscreen)</strong>.
+                Membuka tab baru, berpindah jendela/aplikasi, split-screen, atau membuka pop-up AI (ChatGPT/Gemini) akan <strong>menghapus seluruh jawaban dan mengulang ujian dari awal</strong>.
+            </p>
+            <button type="button" id="btnEnterFullscreenExam" class="cbt-security-btn">
+                <i class="fa-solid fa-expand"></i>
+                <span>Masuk Layar Penuh &amp; Lanjutkan Ujian</span>
+            </button>
+            <div id="cbtViolationInfo" class="cbt-security-badge"></div>
+        </div>
+    </div>
+
+    <div class="cbt-container">
+        <!-- Header Bar CBT -->
+        <header class="cbt-header">
+            <div class="cbt-participant-info">
+                Nama: <span id="cbtNama" class="highlight-yellow">-</span> |
+                Kelas: <span id="cbtKelas" class="highlight-yellow">-</span> |
+                Soal: <span id="cbtMataUjian" class="highlight-white">Memuat...</span>
+            </div>
+
+            <div class="cbt-timer-box">
+                <div class="cbt-timer-unit">
+                    <div class="label">JAM</div>
+                    <div id="timerHour" class="value">01</div>
+                </div>
+                <span class="cbt-timer-sep">:</span>
+                <div class="cbt-timer-unit">
+                    <div class="label">MNT</div>
+                    <div id="timerMin" class="value">30</div>
+                </div>
+                <span class="cbt-timer-sep">:</span>
+                <div class="cbt-timer-unit">
+                    <div class="label">DTK</div>
+                    <div id="timerSec" class="value">00</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Layout Utama Dua Kolom -->
+        <main class="cbt-main-layout">
+            <!-- Kolom Kiri: Navigasi & Soal -->
+            <section>
+                <div class="cbt-top-nav">
+                    <button type="button" class="cbt-nav-btn" onclick="prevQuestion()" title="Soal Sebelumnya">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div id="cbtCurrentNum" class="cbt-current-number">1</div>
+                    <button type="button" class="cbt-nav-btn" onclick="nextQuestion()" title="Soal Berikutnya">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div class="cbt-question-card">
+                    <div class="cbt-question-grid">
+                        <!-- Panel Pertanyaan -->
+                        <div>
+                            <div id="cbtQuestionTypeLabel" class="cbt-section-title">Soal Pilihan Ganda</div>
+                            <div id="cbtQuestionText" class="cbt-question-text">
+                                Memuat pertanyaan...
+                            </div>
+                        </div>
+
+                        <!-- Panel Pilihan Jawaban -->
+                        <div>
+                            <div class="cbt-section-title">Pilihan Jawaban</div>
+                            <div id="cbtOptionsContainer" class="cbt-options-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Dalam Lembar Ujian -->
+                    <footer class="cbt-card-footer">
+                        <div>
+                            <span class="cbt-brand-badge">Quiz TIK</span>
+                        </div>
+                        <div class="cbt-address-box">
+                            <div class="address-title">ALAMAT</div>
+                            <div>JL. Jatiroto, Wonogiri, Jawa Tengah</div>
+                        </div>
+                    </footer>
+                </div>
+            </section>
+
+            <!-- Kolom Kanan: Tombol Selesai & Grid Nomor -->
+            <aside class="cbt-sidebar">
+                <button type="button" class="btn-finish-exam" onclick="finishExam()">
+                    SELESAI UJIAN
+                </button>
+
+                <div class="cbt-grid-panel">
+                    <div class="cbt-grid-header">Pilihan Ganda</div>
+                    <div id="cbtGridPG" class="cbt-grid-list"></div>
+
+                    <div class="cbt-uraian-wrapper">
+                        <div class="cbt-grid-header">Soal Uraian</div>
+                        <div id="cbtGridUraian" class="cbt-grid-list"></div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/supabase-config.js"></script>
+    <script src="assets/js/ujian.js"></script>
+</body>
+</html>

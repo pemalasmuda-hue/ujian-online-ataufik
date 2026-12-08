@@ -1,0 +1,230 @@
+/* Styling Halaman Identitas & Konfirmasi Siswa (siswa.html) */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #eef9e8 0%, #fffde8 50%, #ffffff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #1e293b;
+}
+
+.siswa-wrapper {
+    width: 100%;
+    max-width: 540px;
+}
+
+.siswa-card {
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+    border: 1px solid #e2e8f0;
+}
+
+.siswa-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.badge-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.badge-verified .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+}
+
+.login-time {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.siswa-profile-header {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.siswa-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    margin: 0 auto 12px;
+    background: linear-gradient(135deg, #16a34a, #0d9488);
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 24px rgba(22, 163, 74, 0.22);
+}
+
+.siswa-profile-header h1 {
+    font-size: 21px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.siswa-profile-header p {
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.biodata-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+}
+
+.biodata-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13.5px;
+}
+
+.biodata-row:last-child {
+    border-bottom: none;
+}
+
+.biodata-label {
+    color: #64748b;
+    font-weight: 500;
+}
+
+.biodata-value {
+    color: #0f172a;
+    font-weight: 700;
+}
+
+.biodata-value.highlight {
+    color: #15803d;
+}
+
+.exam-select-group {
+    margin-bottom: 20px;
+}
+
+.exam-select-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.exam-select-group select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    font-size: 13.5px;
+    color: #0f172a;
+}
+
+.exam-select-group select:focus {
+    outline: none;
+    border-color: #16a34a;
+}
+
+.btn-start-exam {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.15s, box-shadow 0.2s;
+}
+
+.btn-start-exam:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28);
+}
+
+.btn-start-exam:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-logout-siswa {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-logout-siswa:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.status-box {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+}
+
+.status-box.show {
+    display: block;
+}
+
+.status-box.error,
+.status-box.status-error {
+    display: block;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.status-box.warning,
+.status-box.status-warning {
+    display: block;
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
